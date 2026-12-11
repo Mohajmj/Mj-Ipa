@@ -20,4 +20,4 @@ jobs:
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj
       - name: Build for iOS
-        run: xcodebuild build -project MjIpa.xcodeproj -target MjIpa -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild build -project MjIpa.xcodeproj -scheme MjIpa -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
