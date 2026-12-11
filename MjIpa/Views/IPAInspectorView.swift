@@ -9,7 +9,7 @@ struct IPAInspectorView: View {
     @State private var isVerifying = false
 
     private var importedDateText: String {
-        record.importedAt.formatted(date: .medium, time: .shortened)
+        record.importedAt.formatted(date: .abbreviated, time: .shortened)
     }
 
     var body: some View {
