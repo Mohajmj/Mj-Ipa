@@ -1,6 +1,6 @@
 import Foundation
 
-struct IPARecord: Codable, Identifiable, Equatable {
+struct IPARecord: Codable, Identifiable, Hashable {
     let id: UUID
     let storedFilename: String
     let originalFilename: String

@@ -1,6 +1,6 @@
 import Foundation
 
-struct IPAAppMetadata: Codable, Equatable {
+struct IPAAppMetadata: Codable, Hashable {
     let bundleIdentifier: String?
     let appName: String?
     let version: String?

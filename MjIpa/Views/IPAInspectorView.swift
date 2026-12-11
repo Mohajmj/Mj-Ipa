@@ -8,6 +8,10 @@ struct IPAInspectorView: View {
     @State private var verificationText: String?
     @State private var isVerifying = false
 
+    private var importedDateText: String {
+        record.importedAt.formatted(date: .medium, time: .shortened)
+    }
+
     var body: some View {
         ZStack {
             AppTheme.background.ignoresSafeArea()
@@ -38,7 +42,7 @@ struct IPAInspectorView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             MetadataRow(title: "metadata.filename", value: record.originalFilename)
                             MetadataRow(title: "metadata.size", value: record.formattedSize)
-                            MetadataRow(title: "metadata.imported", value: record.importedAt.formatted(date: .medium, time: .shortened))
+                            MetadataRow(title: "metadata.imported", value: importedDateText)
                             VStack(alignment: .leading, spacing: 5) {
                                 Text("metadata.sha256").font(.caption).foregroundStyle(AppTheme.muted)
                                 Text(record.sha256).font(.system(.caption, design: .monospaced)).textSelection(.enabled).foregroundStyle(.white)
