@@ -19,5 +19,15 @@ jobs:
         run: xcodebuild -version
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj
+      - name: Select available iPhone simulator
+        id: simulator
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/.*iPhone.*\(([0-9A-F-]{36})\).*/\1/p' | head -n 1)"
+          if [ -z "$DEVICE_ID" ]; then
+            echo "No available iPhone simulator found."
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "udid=$DEVICE_ID" >> "$GITHUB_OUTPUT"
       - name: Build and test
-        run: xcodebuild test -project MjIpa.xcodeproj -scheme MjIpa -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild test -project MjIpa.xcodeproj -scheme MjIpa -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" CODE_SIGNING_ALLOWED=NO
