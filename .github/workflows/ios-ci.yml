@@ -18,6 +18,6 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
       - name: Resolve Swift packages
-        run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj -scheme MjIpa
+        run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj
       - name: Build and test
         run: xcodebuild test -project MjIpa.xcodeproj -scheme MjIpa -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO
