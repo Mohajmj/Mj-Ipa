@@ -32,7 +32,7 @@ public enum IPAValidator {
     private static let maxEntryCount = 100_000
 
     public static func validate(_ url: URL) -> IPAValidationReport {
-        guard url.isFileURL, let archive = try? Archive(url: url, accessMode: .read) else {
+        guard url.isFileURL, let archive = try? Archive(url: url, accessMode: .read, pathEncoding: nil) else {
             return report(.failed, nil, 0, 0, [:], [], ["Unreadable ZIP archive"])
         }
         let entries = Array(archive)
