@@ -15,7 +15,7 @@ struct MachOInspectorTests {
     @Test func distinguishesPlainAndMissingEncryptionCommand() throws {
         let plain = try MachOInspector.inspect(data: thinMachO(cryptid: 0))
         #expect(plain.slices[0].encryption == .plain)
-        let noCommand = try MachOInspector.inspect(data: thinMachO(command: nil))
+        let noCommand = try MachOInspector.inspect(data: thinMachO(cryptid: nil))
         #expect(noCommand.slices[0].encryption == .noEncryptionCommand)
     }
 
