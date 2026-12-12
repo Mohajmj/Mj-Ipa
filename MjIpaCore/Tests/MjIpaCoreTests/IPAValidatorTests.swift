@@ -23,6 +23,10 @@ struct IPAValidatorTests {
         let ipa = try makeIPA(bundleID: "org.test.sample", executable: "Missing", includeExecutable: false)
         defer { try? FileManager.default.removeItem(at: ipa.deletingLastPathComponent()) }
         #expect(IPAValidator.validate(ipa).state == .failed)
+
+        let malformed = try makeIPA(bundleID: "org.test.sample", executable: "Sample", malformedInfoPlist: true)
+        defer { try? FileManager.default.removeItem(at: malformed.deletingLastPathComponent()) }
+        #expect(IPAValidator.validate(malformed).state == .failed)
     }
 
     @Test func rejectsNonZipInput() throws {
@@ -49,12 +53,15 @@ struct IPAValidatorTests {
         #expect(mismatch.issues.contains("Bundle identifier does not match the source record"))
     }
 
-    private func makeIPA(bundleID: String, executable: String, includeExecutable: Bool = true) throws -> URL {
+    private func makeIPA(bundleID: String, executable: String, includeExecutable: Bool = true,
+                         malformedInfoPlist: Bool = false) throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let plist = folder.appendingPathComponent("Info.plist")
         let values: [String: Any] = ["CFBundleIdentifier": bundleID, "CFBundleName": "Sample", "CFBundleExecutable": executable, "CFBundleVersion": "1"]
-        let plistData = try PropertyListSerialization.data(fromPropertyList: values, format: .xml, options: 0)
+        let plistData = malformedInfoPlist
+            ? Data("not a property list".utf8)
+            : try PropertyListSerialization.data(fromPropertyList: values, format: .xml, options: 0)
         try plistData.write(to: plist)
         let resource = folder.appendingPathComponent("data.txt")
         try Data("fixture resource".utf8).write(to: resource)
