@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ExtractionSourceKind: String, Codable, Sendable {
+public enum ExtractionSourceKind: String, Codable, Hashable, Sendable {
     case installedDeviceBundle
     case appleAccountDownload
 }
@@ -28,6 +28,7 @@ public protocol ExtractionSource: Sendable {
 public enum ExtractionSourceError: Error, Equatable {
     case sourceUnavailable(ExtractionSourceKind)
     case emptyIdentifier
+    case sourceMismatch(expected: ExtractionSourceKind, actual: ExtractionSourceKind)
 }
 
 /// Validates packages supplied by independently registered sources. No provider is enabled by default.
@@ -38,12 +39,19 @@ public struct ExtractionEngine: Sendable {
         self.sources = Dictionary(sources.map { ($0.kind, $0) }, uniquingKeysWith: { _, latest in latest })
     }
 
+    public func isRegistered(_ kind: ExtractionSourceKind) -> Bool {
+        sources[kind] != nil
+    }
+
     public func acquireAndValidate(from kind: ExtractionSourceKind, identifier: String) async throws -> (AcquiredIPA, IPAValidationReport) {
         guard !identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw ExtractionSourceError.emptyIdentifier
         }
         guard let source = sources[kind] else { throw ExtractionSourceError.sourceUnavailable(kind) }
         let acquired = try await source.acquire(identifier: identifier)
+        guard acquired.source == kind else {
+            throw ExtractionSourceError.sourceMismatch(expected: kind, actual: acquired.source)
+        }
         let report = IPAValidator.validate(acquired.url)
         guard report.state != .failed,
               let expected = acquired.expectedBundleIdentifier else {

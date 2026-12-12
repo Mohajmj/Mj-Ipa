@@ -7,14 +7,12 @@ struct MainTabView: View {
 
     var body: some View {
         TabView {
-            NavigationStack { DashboardView(library: library, showImporter: $showImporter) }
-                .tabItem { Label("tab.dashboard", systemImage: "square.grid.2x2.fill") }
+            NavigationStack { DeviceSourceView() }
+                .tabItem { Label("tab.device", systemImage: "iphone.gen3") }
+            NavigationStack { AppleAccountSourceView() }
+                .tabItem { Label("tab.account", systemImage: "person.crop.circle") }
             NavigationStack { LibraryView(library: library, showImporter: $showImporter) }
                 .tabItem { Label("tab.library", systemImage: "archivebox.fill") }
-            NavigationStack { ResearchView() }
-                .tabItem { Label("tab.research", systemImage: "flask.fill") }
-            NavigationStack { SettingsView() }
-                .tabItem { Label("tab.settings", systemImage: "gearshape.fill") }
         }
         .tint(AppTheme.blue)
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data], allowsMultipleSelection: true) { result in

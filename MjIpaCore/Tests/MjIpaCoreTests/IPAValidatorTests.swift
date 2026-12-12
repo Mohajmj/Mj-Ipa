@@ -53,6 +53,18 @@ struct IPAValidatorTests {
         #expect(mismatch.issues.contains("Bundle identifier does not match the source record"))
     }
 
+    @Test func sourceManagerDoesNotAdvertiseMissingProviders() async throws {
+        let engine = ExtractionEngine()
+        #expect(!engine.isRegistered(.installedDeviceBundle))
+        #expect(!engine.isRegistered(.appleAccountDownload))
+        await #expect(throws: ExtractionSourceError.sourceUnavailable(.installedDeviceBundle)) {
+            try await engine.acquireAndValidate(from: .installedDeviceBundle, identifier: "org.test.sample")
+        }
+        await #expect(throws: ExtractionSourceError.sourceUnavailable(.appleAccountDownload)) {
+            try await engine.acquireAndValidate(from: .appleAccountDownload, identifier: "org.test.sample")
+        }
+    }
+
     private func makeIPA(bundleID: String, executable: String, includeExecutable: Bool = true,
                          malformedInfoPlist: Bool = false) throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

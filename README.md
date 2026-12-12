@@ -11,7 +11,8 @@ Native SwiftUI IPA archive library for iOS 26 and later. Bundle identifier: `com
 - Persist the local library index as JSON. Deletion removes the stored file only after confirmation.
 - English and Arabic interface, with RTL layout for Arabic.
 - Read-only Mach-O and per-slice cryptid inspection, plus structural IPA validation in the separate MjIpaCore package.
-- A source-neutral acquisition contract for device-bundle and Apple-account sources. No provider is marked available until implemented and verified.
+- Three source sections: From Device, From Apple Account, and Local Archive. Device and account screens report that no provider is registered and explain the access limits; they do not show sample apps or pretend to extract.
+- A source-neutral acquisition contract for device-bundle and Apple-account sources. Providers must return the requested source type and pass IPA validation before results are accepted.
 
 ## Build
 
@@ -27,13 +28,17 @@ The project keeps unit tests in `MjIpaTests`, but the workflow does not run them
 
 ## iOS limits and research
 
-CI runs the portable MjIpaCore tests on macOS without an iOS Simulator. IPA validation reports ZIP structure, CRC and member SHA-256 values, Info.plist identity, executable presence, and supported Mach-O slice headers. Structural validation does not establish that an IPA is installable or that encrypted code was decrypted.
+CI runs the MjIpaCore unit tests on macOS without an iOS Simulator. It then builds the iOS app without signing and packages the built app as an unsigned IPA artifact. IPA validation reports ZIP structure, CRC and member SHA-256 values, Info.plist identity, executable presence, and supported Mach-O slice headers. Structural validation does not establish that an IPA is installable or that encrypted code was decrypted.
 
-A standard iOS app cannot read another app's executable bundle or obtain its IPA through its sandbox. An app's data container is not its signed application archive. This project does not use private APIs, decrypt FairPlay content, or claim installed-app extraction.
+A standard iOS app has no supported public API to enumerate all other installed apps and read their signed application bundles. Private LaunchServices lookup or a path returned by a paired computer service does not by itself grant file access. House Arrest/AFC access to app-shared data is not access to the executable bundle. Mj-Ipa does not currently include an installed-app provider, and the device section states this explicitly.
+
+Apple does not provide Mj-Ipa a public consumer API for listing a person's App Store purchase history and downloading the corresponding IPA files. App Store Connect and App Store Server APIs serve developer apps and in-app purchase records; they are not such a consumer download API. The Apple Account section is therefore marked unavailable. No Apple Account credentials are requested or stored.
+
+This project does not use private APIs to bypass sandbox restrictions or decrypt FairPlay content. Downloading an IPA, adding SINF data, and decrypting FairPlay are separate operations. Neither `cryptid = 0` nor successful ZIP validation proves that an app is installable or fully decrypted.
 
 SID research is deliberately informational and signing is not implemented. No SID-to-UDID equivalence or public signing API is assumed. A signature also does not mean an archive was decrypted or extracted.
 
-Mj-Ipa does not currently enumerate or extract installed apps or authenticate an Apple Account. The source interface is architectural only and registers no device or account provider by default.
+Mj-Ipa does not currently enumerate or extract installed apps or authenticate an Apple Account. The source interface is architectural only and registers no device or account provider by default. The two acquisition sources have not been tested on iPhone14,3 / iOS 27.0.1.
 
 No analytics, advertising, subscription, or backend service is included.
 
