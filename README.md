@@ -11,17 +11,17 @@ Native SwiftUI IPA archive library for iOS 26 and later. Bundle identifier: `com
 - Persist the local library index as JSON. Deletion removes the stored file only after confirmation.
 - English and Arabic interface, with RTL layout for Arabic.
 
-## Build and tests
+## Build
 
-Open `MjIpa.xcodeproj` in Xcode 26 or later. The project targets iOS 26.0+ and uses ZIPFoundation 0.9.21 for safe ZIP entry reading.
-
-Run tests:
+Open `MjIpa.xcodeproj` in Xcode 26 or later. The project targets iOS 26.0+ and uses ZIPFoundation 0.9.21 for ZIP entry reading. The GitHub Actions workflow lists the targets, resolves packages, then builds the iOS app without a simulator:
 
 ```sh
-xcodebuild test -project MjIpa.xcodeproj -scheme MjIpa -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO
+xcodebuild -list -project MjIpa.xcodeproj
+xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj -scheme MjIpa
+xcodebuild build -project MjIpa.xcodeproj -scheme MjIpa -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
 ```
 
-GitHub Actions runs the same build and test command on `macos-26` for pushes and pull requests to `main`.
+The project keeps unit tests in `MjIpaTests`, but the workflow does not run them. Device installation requires building and signing with a development team in Xcode. The unsigned CI build verifies compilation; it does not create an installable IPA.
 
 ## iOS limits and research
 

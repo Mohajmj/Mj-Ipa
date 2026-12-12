@@ -1,7 +1,9 @@
 name: iOS CI
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "codex/**"
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,14 +12,16 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  build:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - name: Show Xcode version
         run: xcodebuild -version
+      - name: List project targets and schemes
+        run: xcodebuild -list -project MjIpa.xcodeproj
       - name: Resolve Swift packages
-        run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj
-      - name: Build for iOS
+        run: xcodebuild -resolvePackageDependencies -project MjIpa.xcodeproj -scheme MjIpa
+      - name: Build iOS app
         run: xcodebuild build -project MjIpa.xcodeproj -scheme MjIpa -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
