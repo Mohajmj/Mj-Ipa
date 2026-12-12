@@ -39,6 +39,17 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$IPA_ROOT/Payload" "$IPA_PATH"
           unzip -tq "$IPA_PATH"
           unzip -l "$IPA_PATH" | grep -q 'Payload/MjIpa.app/Info.plist'
+      - name: Verify compiled AppIcon in IPA
+        run: |
+          IPA_PATH="$RUNNER_TEMP/MjIpa-unsigned.ipa"
+          APP_PATH="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/MjIpa.app"
+          ASSETS_CAR="$RUNNER_TEMP/ipa-app-assets.car"
+          ASSETS_INFO="$RUNNER_TEMP/ipa-assets.json"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$APP_PATH/Info.plist" | grep -qx 'AppIcon'
+          unzip -p "$IPA_PATH" 'Payload/MjIpa.app/Assets.car' > "$ASSETS_CAR"
+          test -s "$ASSETS_CAR"
+          xcrun --sdk iphoneos assetutil --info "$ASSETS_CAR" > "$ASSETS_INFO"
+          python3 -c 'import json,sys; entries=json.load(open(sys.argv[1])); icons=[item for item in entries if item.get("Name")=="AppIcon" and item.get("AssetType")=="Icon Image"]; assert any(item.get("PixelWidth")==1024 and item.get("PixelHeight")==1024 for item in icons), icons; print("Verified 1024x1024 AppIcon rendition in IPA")' "$ASSETS_INFO"
       - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
