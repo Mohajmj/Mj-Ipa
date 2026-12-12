@@ -159,7 +159,7 @@ public enum IPAValidator {
             }
         }
 
-        guard machOs.contains(where: { $0.path == executablePath }) else {
+        if !machOs.contains(where: { $0.path == executablePath }) {
             issues.append("The main executable is missing or is not a supported Mach-O")
             partial = true
         }

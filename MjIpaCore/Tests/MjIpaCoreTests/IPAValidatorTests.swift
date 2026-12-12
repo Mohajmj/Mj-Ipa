@@ -34,6 +34,21 @@ struct IPAValidatorTests {
         #expect(IPAValidator.validate(file).state == .failed)
     }
 
+    @Test func sourceManagerValidatesProvenanceAndExpectedBundleID() async throws {
+        let ipa = try makeIPA(bundleID: "org.test.sample", executable: "Sample")
+        defer { try? FileManager.default.removeItem(at: ipa.deletingLastPathComponent()) }
+        let source = FixtureSource(url: ipa, expectedBundleIdentifier: "org.test.sample")
+        let engine = ExtractionEngine(sources: [source])
+
+        let (_, matching) = try await engine.acquireAndValidate(from: .installedDeviceBundle, identifier: "org.test.sample")
+        #expect(matching.state == .complete)
+
+        let mismatchEngine = ExtractionEngine(sources: [FixtureSource(url: ipa, expectedBundleIdentifier: "org.other.app")])
+        let (_, mismatch) = try await mismatchEngine.acquireAndValidate(from: .installedDeviceBundle, identifier: "org.test.sample")
+        #expect(mismatch.state == .failed)
+        #expect(mismatch.issues.contains("Bundle identifier does not match the source record"))
+    }
+
     private func makeIPA(bundleID: String, executable: String, includeExecutable: Bool = true) throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -73,5 +88,15 @@ struct IPAValidatorTests {
     private func put32(_ value: UInt32, into data: inout Data, at offset: Int) {
         let bytes = (0..<4).map { UInt8((value >> UInt32($0 * 8)) & 0xff) }
         data.replaceSubrange(offset..<offset + 4, with: bytes)
+    }
+
+    private struct FixtureSource: ExtractionSource {
+        let url: URL
+        let expectedBundleIdentifier: String?
+        var kind: ExtractionSourceKind { .installedDeviceBundle }
+
+        func acquire(identifier: String) async throws -> AcquiredIPA {
+            AcquiredIPA(url: url, source: kind, expectedBundleIdentifier: expectedBundleIdentifier, provenance: "synthetic test fixture")
+        }
     }
 }

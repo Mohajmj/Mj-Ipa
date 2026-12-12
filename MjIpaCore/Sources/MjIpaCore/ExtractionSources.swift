@@ -35,7 +35,7 @@ public struct ExtractionEngine: Sendable {
     private let sources: [ExtractionSourceKind: any ExtractionSource]
 
     public init(sources: [any ExtractionSource] = []) {
-        self.sources = Dictionary(uniqueKeysWithValues: sources.map { ($0.kind, $0) })
+        self.sources = Dictionary(sources.map { ($0.kind, $0) }, uniquingKeysWith: { _, latest in latest })
     }
 
     public func acquireAndValidate(from kind: ExtractionSourceKind, identifier: String) async throws -> (AcquiredIPA, IPAValidationReport) {
@@ -46,10 +46,10 @@ public struct ExtractionEngine: Sendable {
         let acquired = try await source.acquire(identifier: identifier)
         let report = IPAValidator.validate(acquired.url)
         guard report.state != .failed,
-              let expected = acquired.expectedBundleIdentifier,
-              report.app?.bundleIdentifier != expected else {
+              let expected = acquired.expectedBundleIdentifier else {
             return (acquired, report)
         }
+        guard report.app?.bundleIdentifier != expected else { return (acquired, report) }
         let mismatch = IPAValidationReport(state: .failed, app: report.app,
                                            archiveEntryCount: report.archiveEntryCount,
                                            verifiedEntryCount: report.verifiedEntryCount,
