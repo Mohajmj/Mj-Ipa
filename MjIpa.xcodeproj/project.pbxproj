@@ -13,7 +13,7 @@
       hasScannedForEncodings = 0;
       knownRegions = (en, ar, Base);
       mainGroup = 000000000000000000000002;
-      packageReferences = (000000000000000000000019);
+      packageReferences = (000000000000000000000019, 000000000000000000000028);
       productRefGroup = 000000000000000000000005;
       projectDirPath = "";
       projectRoot = "";
@@ -33,7 +33,7 @@
       dependencies = ();
       fileSystemSynchronizedGroups = (000000000000000000000003);
       name = MjIpa;
-      packageProductDependencies = (000000000000000000000020);
+      packageProductDependencies = (000000000000000000000020, 000000000000000000000029);
       productName = MjIpa;
       productReference = 000000000000000000000006;
       productType = "com.apple.product-type.application";
@@ -53,7 +53,7 @@
     };
     00000000000000000000000A = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
     00000000000000000000000B = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-    00000000000000000000000C = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000021); runOnlyForDeploymentPostprocessing = 0; };
+    00000000000000000000000C = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000021, 00000000000000000000002A); runOnlyForDeploymentPostprocessing = 0; };
     00000000000000000000000D = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000027); runOnlyForDeploymentPostprocessing = 0; };
     00000000000000000000000E = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
     00000000000000000000000F = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
@@ -84,6 +84,9 @@
     000000000000000000000020 = { isa = XCSwiftPackageProductDependency; package = 000000000000000000000019; productName = ZIPFoundation; };
     000000000000000000000021 = { isa = PBXBuildFile; productRef = 000000000000000000000020; };
     000000000000000000000027 = { isa = PBXBuildFile; productRef = 000000000000000000000020; };
+    000000000000000000000028 = { isa = XCLocalSwiftPackageReference; relativePath = MjIpaCore; };
+    000000000000000000000029 = { isa = XCSwiftPackageProductDependency; package = 000000000000000000000028; productName = MjIpaCore; };
+    00000000000000000000002A = { isa = PBXBuildFile; productRef = 000000000000000000000029; };
     000000000000000000000024 /* test dependency proxy */ = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 000000000000000000000008; remoteInfo = MjIpa; };
     000000000000000000000026 /* app dependency */ = { isa = PBXTargetDependency; target = 000000000000000000000008; targetProxy = 000000000000000000000024; };
   };

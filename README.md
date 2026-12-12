@@ -10,6 +10,8 @@ Native SwiftUI IPA archive library for iOS 26 and later. Bundle identifier: `com
 - Verify the stored archive against its import-time SHA-256 before sharing through the native share sheet (including Save to Files).
 - Persist the local library index as JSON. Deletion removes the stored file only after confirmation.
 - English and Arabic interface, with RTL layout for Arabic.
+- Read-only Mach-O and per-slice cryptid inspection, plus structural IPA validation in the separate MjIpaCore package.
+- A source-neutral acquisition contract for device-bundle and Apple-account sources. No provider is marked available until implemented and verified.
 
 ## Build
 
@@ -25,9 +27,13 @@ The project keeps unit tests in `MjIpaTests`, but the workflow does not run them
 
 ## iOS limits and research
 
+CI runs the portable MjIpaCore tests on macOS without an iOS Simulator. IPA validation reports ZIP structure, CRC and member SHA-256 values, Info.plist identity, executable presence, and supported Mach-O slice headers. Structural validation does not establish that an IPA is installable or that encrypted code was decrypted.
+
 A standard iOS app cannot read another app's executable bundle or obtain its IPA through its sandbox. An app's data container is not its signed application archive. This project does not use private APIs, decrypt FairPlay content, or claim installed-app extraction.
 
 SID research is deliberately informational and signing is not implemented. No SID-to-UDID equivalence or public signing API is assumed. A signature also does not mean an archive was decrypted or extracted.
+
+Mj-Ipa does not currently enumerate or extract installed apps or authenticate an Apple Account. The source interface is architectural only and registers no device or account provider by default.
 
 No analytics, advertising, subscription, or backend service is included.
 

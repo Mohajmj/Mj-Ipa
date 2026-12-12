@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Show Xcode version
         run: xcodebuild -version
+      - name: Run extraction-core unit tests on macOS
+        run: swift test --package-path MjIpaCore
       - name: List project targets and schemes
         run: xcodebuild -list -project MjIpa.xcodeproj
       - name: Resolve Swift packages
